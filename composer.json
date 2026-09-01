@@ -1,6 +1,6 @@
 {
     "name": "misaf/laravel-sms-gateway-plivo",
-    "description": "Plivo SMS gateway driver for Laravel.",
+    "description": "Plivo SMS gateway driver for Laravel SMS Gateway.",
     "license": "MIT",
     "type": "library",
     "keywords": [

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Misaf\LaravelSmsGatewayPlivo\Providers;
 
 use Composer\InstalledVersions;
-use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Console\AboutCommand;
+use Illuminate\Support\Facades\Config;
 use Misaf\LaravelSmsGateway\Contracts\SmsGateway;
 use Misaf\LaravelSmsGateway\SmsGatewayManager;
 use Misaf\LaravelSmsGatewayPlivo\PlivoDriver;
@@ -20,16 +20,24 @@ final class PlivoServiceProvider extends PackageServiceProvider
     {
         $package
             ->name('laravel-sms-gateway-plivo')
-            ->hasConfigFile('laravel-sms-gateway-plivo')
+            ->hasConfigFile()
             ->hasInstallCommand(function (InstallCommand $command): void {
-                $command->askToStarRepoOnGitHub('misaf/laravel-sms-gateway-plivo');
+                $command
+                    ->publishConfigFile()
+                    ->askToStarRepoOnGitHub('misaf/laravel-sms-gateway-plivo');
             });
     }
 
     public function packageRegistered(): void
     {
         $this->callAfterResolving(SmsGatewayManager::class, function (SmsGatewayManager $manager): void {
-            $manager->extend('plivo', fn(Application $app): SmsGateway => $app->make(PlivoDriver::class));
+            $manager->extend('plivo', fn(): SmsGateway => new PlivoDriver(
+                authId: Config::string('sms-gateway-plivo.auth_id'),
+                authToken: Config::string('sms-gateway-plivo.auth_token'),
+                baseUrl: Config::string('sms-gateway-plivo.base_url'),
+                timeout: Config::integer('sms-gateway.defaults.timeout'),
+                connectTimeout: Config::integer('sms-gateway.defaults.connect_timeout'),
+            ));
         });
     }
 

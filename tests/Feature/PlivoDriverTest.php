@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Http;
 use Misaf\LaravelSmsGateway\Facades\SmsGateway;
 
 test('can send SMS via Plivo driver', function (): void {
-    config()->set('laravel-sms-gateway.default', 'plivo');
-    config()->set('laravel-sms-gateway-plivo.auth_id', 'MA123');
-    config()->set('laravel-sms-gateway-plivo.auth_token', 'plivo-auth-token');
+    config()->set('sms-gateway.default', 'plivo');
+    config()->set('sms-gateway-plivo.auth_id', 'MA123');
+    config()->set('sms-gateway-plivo.auth_token', 'plivo-auth-token');
 
     $response = ['message_uuid' => ['uuid'], 'api_id' => 'api-id'];
 
@@ -36,8 +36,8 @@ test('can send SMS via Plivo driver', function (): void {
 });
 
 test('prefers the base URL configured in the driver config over the driver default', function (): void {
-    config()->set('laravel-sms-gateway.default', 'plivo');
-    config()->set('laravel-sms-gateway-plivo.base_url', 'https://services-override.example.test/v1/Account/MA123/');
+    config()->set('sms-gateway.default', 'plivo');
+    config()->set('sms-gateway-plivo.base_url', 'https://services-override.example.test/v1/Account/MA123/');
 
     Http::fake([
         'https://services-override.example.test/*' => Http::response(['api_id' => 'api-id'], 202),
